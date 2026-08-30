@@ -1,0 +1,445 @@
+\
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACT 36 — V1 Prototype</title>
+<style>
+:root{
+  --bg:#080a0f;--card:#11151d;--card2:#151a24;--text:#f4f6fb;--muted:#9aa3b5;
+  --line:#252c39;--accent:#7c6cff;--accent2:#9b8fff;--good:#32d583;--bad:#ff5c73;
+  --shadow:0 10px 30px rgba(0,0,0,.28)
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:radial-gradient(circle at 20% -10%,#1b1940 0,#080a0f 35%),var(--bg);
+  color:var(--text);min-height:100vh
+}
+header{
+  background:rgba(8,10,15,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+  padding:17px 22px;position:sticky;top:0;z-index:5
+}
+.brand{font-weight:850;font-size:21px;letter-spacing:-.4px}.tag{color:var(--accent2)}
+main{max-width:1080px;margin:auto;padding:28px 20px 50px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{
+  background:linear-gradient(145deg,rgba(21,26,36,.97),rgba(13,17,24,.97));
+  border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow)
+}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.big{font-size:30px;font-weight:850;margin-top:5px;letter-spacing:-1px}
+.section{margin-top:20px}.section h2{font-size:17px;margin:0 0 13px;letter-spacing:-.2px}
+.progress{height:10px;background:#202632;border-radius:99px;overflow:hidden}
+.bar{height:100%;background:linear-gradient(90deg,var(--accent),#a18cff);width:0;border-radius:99px;transition:width .35s ease}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button,input{
+  font:inherit
+}
+button{
+  border:0;border-radius:11px;padding:10px 14px;background:var(--accent);color:#fff;
+  font-weight:750;cursor:pointer;transition:.16s ease;box-shadow:0 4px 14px rgba(124,108,255,.18)
+}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+button:disabled{cursor:default;opacity:.8;transform:none}
+button.secondary{background:#26233f;color:#cfcaff;border:1px solid #3b3562}
+button.ghost{background:#1b202a;color:#c9cfdb;border:1px solid var(--line);box-shadow:none}
+.filter{background:#1a1f29;color:#bfc6d5;border:1px solid var(--line);box-shadow:none}
+.filter.active{background:#2b2654;color:#fff;border-color:#6559c7;box-shadow:0 0 0 2px rgba(124,108,255,.12)}
+.subject{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.subject:last-child{border:0}.score{font-weight:800}
+.question{font-size:19px;line-height:1.55;margin:16px 0}
+.answers{display:grid;gap:9px}
+.answer{
+  background:#171c25;border:1px solid #2a3240;color:#eef1f7;text-align:left;
+  box-shadow:none
+}
+.answer:hover{border-color:#6258c7;background:#1b2030}
+.answer.correct{border-color:var(--good);background:rgba(50,213,131,.10)}
+.answer.wrong{border-color:var(--bad);background:rgba(255,92,115,.10)}
+.explain{
+  margin-top:15px;padding:16px;border-radius:13px;background:#17192c;
+  border-left:4px solid var(--accent);display:none;color:#dce0ea;line-height:1.55
+}
+.tiny{font-size:12px;color:var(--muted);line-height:1.5}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.pill{
+  display:inline-block;padding:5px 9px;border-radius:99px;background:#211e3e;
+  color:#bcb5ff;font-size:11px;font-weight:800;letter-spacing:.02em
+}
+.planrow{
+  display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:8px;padding:12px 0;
+  border-bottom:1px solid var(--line);align-items:center
+}
+.planrow:last-child{border:0}
+input{
+  background:#171c25;color:var(--text);border:1px solid #303746;border-radius:10px;
+  padding:10px
+}
+input:focus{outline:2px solid rgba(124,108,255,.35);border-color:var(--accent)}
+hr{border:0;border-top:1px solid var(--line)}
+@media(max-width:760px){
+  .grid{grid-template-columns:repeat(2,1fr)}main{padding:18px 13px 40px}.card{padding:16px}
+  .big{font-size:26px}.question{font-size:18px}
+}
+@media(max-width:450px){
+  .grid{grid-template-columns:1fr 1fr}.planrow{grid-template-columns:1.2fr .7fr 1fr}
+}
+</style>
+
+<meta name="theme-color" content="#080a0f">
+<meta name="background-color" content="#080a0f">
+<meta name="description" content="ACT 36 adaptive practice — train smarter and chase the 36.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header><div class="brand">ACT <span class="tag">36</span> <span class="tiny">V1 prototype</span></div></header>
+<main>
+  <div style="margin-bottom:22px">
+    <div class="pill" style="margin-bottom:10px">36 IS THE TARGET</div>
+    <h1 style="font-size:32px;line-height:1.05;margin:0 0 8px;letter-spacing:-1.3px">Train smarter.<br>Chase the 36.</h1>
+    <div class="tiny" style="font-size:13px;max-width:620px">Your practice engine adapts to what you actually know, tracks your weekly time, and keeps your weakest skills in focus.</div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="label">Estimated composite</div><div class="big" id="est">—</div><div class="tiny">Builds from practice performance</div></div>
+    <div class="card"><div class="label">This week</div><div class="big"><span id="mins">0</span>m</div><div class="tiny">of <span id="goalText">300</span>m goal</div></div>
+    <div class="card"><div class="label">Questions</div><div class="big" id="qCount">0</div><div class="tiny"><span id="accuracy">—</span> accuracy</div></div>
+    <div class="card"><div class="label">Goal</div><div class="big">36</div><div class="tiny">Target composite</div></div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>Weekly study goal</h2><span class="pill">Hours, not days</span></div>
+    <div class="controls">
+      <input id="goal" type="number" min="0.5" step="0.5" value="5" style="width:110px;padding:10px;border:1px solid var(--line);border-radius:10px">
+      <span>hours / week</span><button onclick="setGoal()">Save goal</button>
+    </div>
+    <div style="margin-top:14px" class="progress"><div class="bar" id="goalBar"></div></div>
+  </div>
+
+  <div class="section">
+    <h2>Section mastery</h2>
+    <div class="card">
+      <div class="subject"><span>English</span><span class="score" id="eng">—</span></div>
+      <div class="subject"><span>Math</span><span class="score" id="math">—</span></div>
+      <div class="subject"><span>Reading</span><span class="score" id="read">—</span></div>
+      <div class="subject"><span>Science</span><span class="score" id="sci">—</span></div>
+    </div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>Choose what to study</h2><span class="pill">You control the subject</span></div>
+    <div class="controls" id="filters">
+      <button class="filter active" data-s="All" onclick="selectSection('All')">Adaptive mix</button>
+      <button class="filter" data-s="English" onclick="selectSection('English')">English</button>
+      <button class="filter" data-s="Math" onclick="selectSection('Math')">Math</button>
+      <button class="filter" data-s="Reading" onclick="selectSection('Reading')">Reading</button>
+      <button class="filter" data-s="Science" onclick="selectSection('Science')">Science</button>
+    </div>
+    <div class="tiny" style="margin-top:10px">Choose a section whenever you want. “Adaptive mix” automatically prioritizes your weakest areas.</div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>Recommended weekly split</h2><span class="pill">Based on your goal + performance</span></div>
+    <div id="plan"></div>
+    <div class="tiny" style="margin-top:10px">These minutes are recommendations, not daily assignments. If you change your weekly goal, the split recalculates automatically.</div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>Adaptive engine</h2><span class="pill">Updates after every answer</span></div>
+    <div class="tiny">Difficulty rises when you answer correctly and falls after misses. Within your chosen subject, the engine favors skills where your accuracy is lowest and avoids repeatedly showing the same skill.</div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>ACT score model</h2><span class="pill">Current ACT-style scoring</span></div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:10px">
+      <div><div class="label">English</div><div class="big" id="scoreEng">—</div></div>
+      <div><div class="label">Math</div><div class="big" id="scoreMath">—</div></div>
+      <div><div class="label">Reading</div><div class="big" id="scoreRead">—</div></div>
+      <div><div class="label">Science</div><div class="big" id="scoreSci">—</div></div>
+    </div>
+    <div style="margin-top:12px"><b>Estimated composite: <span id="scoreComposite">—</span></b></div>
+    <div class="tiny" style="margin-top:7px">This uses an ACT-style raw-to-scaled estimate for practice. An official ACT score is determined by ACT's published scoring process and can vary by test form.</div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>IRT ability estimates</h2><span class="pill">3-parameter model</span></div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:10px">
+      <div><div class="label">English θ</div><div class="big" id="thetaEng">0.0</div></div>
+      <div><div class="label">Math θ</div><div class="big" id="thetaMath">0.0</div></div>
+      <div><div class="label">Reading θ</div><div class="big" id="thetaRead">0.0</div></div>
+      <div><div class="label">Science θ</div><div class="big" id="thetaSci">0.0</div></div>
+    </div>
+    <div class="tiny" style="margin-top:9px">θ is your estimated ability. Higher θ means the model should serve harder items. Estimates become more stable as you answer more calibrated questions.</div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>36-point adaptive model</h2><span class="pill" id="levelPill">Diagnostic</span></div>
+    <div id="adaptiveSummary" class="tiny">Build your question history to unlock personalized difficulty and pacing targets.</div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>Practice</h2><span class="pill" id="sourcePill">ACT-equivalent</span></div>
+    <div class="tiny">V1 uses original ACT-style questions. Official/licensed ACT questions can be added when legitimately available.</div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="explain" id="explain"></div>
+    <div class="controls" style="margin-top:15px">
+      <button class="secondary" onclick="newQuestion()">Next question</button>
+      <button class="ghost" onclick="addTime(10)">+10 min study time</button>
+    </div>
+  </div>
+
+  <div class="section card">
+    <div class="row"><h2>Weakest skills</h2><button class="ghost" onclick="resetProgress()">Reset prototype</button></div>
+    <div id="weak" class="tiny"></div>
+  </div>
+</main>
+<script>
+const QUESTIONS=[
+{section:"English",skill:"Subject–verb agreement",difficulty:2,q:"The collection of essays, along with the author's notes, ___ on the professor's desk.",a:["are","were","is","have been"],c:2,e:"The subject is “collection,” which is singular. “Along with the author's notes” is extra information and does not change the subject. “Is” is therefore correct.",tags:["grammar"],aIRT:1.15,bIRT:-0.8,cIRT:.22},
+{section:"English",skill:"Punctuation",difficulty:3,q:"The research team reached an unexpected conclusion___ the results prompted them to repeat the experiment.",a:[";","; because",", and","and"],c:0,e:"These are two independent clauses. A semicolon can correctly join them without a coordinating conjunction.",tags:["punctuation"],aIRT:1.05,bIRT:0.1,cIRT:.22},
+{section:"English",skill:"Sentence placement",difficulty:4,q:"A paragraph explains how a museum restored a damaged painting. Which sentence would best introduce a discussion of the final restoration process?",a:["The museum opened in 1924.","The painting had been stored in a climate-controlled room.","After months of careful work, the restorers began applying the final protective coating.","Several other paintings were displayed nearby."],c:2,e:"This choice directly introduces the final stage of the restoration described by the paragraph.",tags:["rhetoric"],aIRT:1.20,bIRT:0.9,cIRT:.22},
+{section:"Math",skill:"Linear equations",difficulty:2,q:"If 3x − 7 = 14, what is the value of x?",a:["5","7","9","21"],c:1,e:"Add 7 to both sides: 3x = 21. Divide by 3: x = 7.",tags:["algebra"],aIRT:1.10,bIRT:-0.9,cIRT:.20},
+{section:"Math",skill:"Functions",difficulty:3,q:"If f(x)=2x²−3, what is f(−2)?",a:["−11","5","8","11"],c:3,e:"Substitute −2: 2(−2)²−3 = 2(4)−3 = 5. Therefore the correct answer is B, 5.",tags:["functions"],aIRT:1.25,bIRT:0.2,cIRT:.20,bug:true},
+{section:"Math",skill:"Probability",difficulty:4,q:"A bag contains 5 red, 3 blue, and 2 green marbles. If one marble is selected at random, what is the probability that it is not blue?",a:["3/10","1/2","7/10","4/5"],c:2,e:"There are 10 marbles total and 7 are not blue. The probability is 7/10.",tags:["probability"],aIRT:1.20,bIRT:0.9,cIRT:.20},
+{section:"Reading",skill:"Main idea",difficulty:2,q:"A passage describes a scientist who repeatedly revises an experiment after unexpected results. Which choice best captures the passage's central idea?",a:["Scientific progress often depends on responding to unexpected evidence.","Successful experiments should always produce the expected result.","Scientists generally avoid changing established procedures.","Unexpected results prove that an experiment was poorly designed."],c:0,e:"The repeated revisions show that unexpected evidence can guide improvement. The other choices are too absolute or unsupported.",tags:["comprehension"],aIRT:1.05,bIRT:-0.7,cIRT:.25},
+{section:"Reading",skill:"Inference",difficulty:4,q:"A narrator describes a crowded city park as noisy and chaotic, but later pauses to notice a child quietly feeding birds. What does the contrast most strongly suggest?",a:["The narrator dislikes children.","The narrator can find moments of calm within a busy environment.","The park is usually empty.","The birds are causing the noise."],c:1,e:"The quiet observation contrasts with the surrounding chaos, suggesting the narrator notices pockets of calm.",tags:["inference"],aIRT:1.25,bIRT:1.0,cIRT:.25},
+{section:"Science",skill:"Data interpretation",difficulty:2,q:"A table shows plant growth of 4 cm, 7 cm, 10 cm, and 13 cm after 1, 2, 3, and 4 weeks. If the pattern continues, what growth would be expected after 5 weeks?",a:["14 cm","15 cm","16 cm","17 cm"],c:2,e:"Growth increases by 3 cm each week: 4, 7, 10, 13, so week 5 is 16 cm.",tags:["data"],aIRT:1.10,bIRT:-0.6,cIRT:.25},
+{section:"Science",skill:"Experimental design",difficulty:4,q:"Researchers test whether fertilizer affects plant height. Which change would best isolate the fertilizer's effect?",a:["Use different amounts of sunlight for each group.","Use the same plant species, soil, water, and light while varying only fertilizer.","Use different species in each group.","Measure one group before watering and the other after watering."],c:1,e:"A controlled experiment changes one independent variable while holding other relevant conditions constant.",tags:["experiments"],aIRT:1.25,bIRT:1.0,cIRT:.25}
+];
+
+const DEFAULT={
+goal:300, mins:0, answered:0, correct:0, sections:{}, skills:{},
+mistakes:{}, selected:"All", difficulty:3, recent:[], weekStart:""
+};
+let stats=JSON.parse(localStorage.act36||"null")||DEFAULT;
+stats={...DEFAULT,...stats,sections:stats.sections||{},skills:stats.skills||{},mistakes:stats.mistakes||{},recent:stats.recent||[],history:stats.history||[],theta:stats.theta||{}};
+
+function mondayKey(d=new Date()){
+  const x=new Date(d); const day=x.getDay(); const diff=(day+6)%7;
+  x.setDate(x.getDate()-diff); return x.toISOString().slice(0,10);
+}
+if(stats.weekStart!==mondayKey()){stats.weekStart=mondayKey();stats.mins=0;}
+
+function save(){localStorage.act36=JSON.stringify(stats);render();}
+function setGoal(){
+  const h=Math.max(.5,Number(document.getElementById("goal").value||5));
+  stats.goal=Math.round(h*60); save();
+}
+function addTime(n){stats.mins+=n;save();}
+function resetProgress(){
+  if(confirm("Reset all ACT 36 prototype progress?")){
+    localStorage.removeItem("act36"); location.reload();
+  }
+}
+function mastery(section){
+  const s=stats.sections[section]; return s&&s.n ? s.c/s.n : null;
+}
+function skillMastery(skill){
+  const s=stats.skills[skill]; return s&&s.n ? s.c/s.n : null;
+}
+function recommendations(){
+  const secs=["English","Math","Reading","Science"];
+  const active=secs.map(s=>({s,v:mastery(s)})).filter(x=>x.v!==null);
+  if(!active.length) return secs.map(s=>({s,score:.25}));
+  return secs.map(s=>{
+    const m=mastery(s);
+    return {s,score:m===null?.55:1-m};
+  });
+}
+function weeklyPlan(){
+  const goal=stats.goal;
+  const weights=recommendations();
+  const total=weights.reduce((a,x)=>a+x.score,0);
+  return weights.map(x=>({s:x.s,min:Math.round(goal*x.score/total)}));
+}
+function logistic(x){return 1/(1+Math.exp(-x));}
+function itemParams(q){
+  // 3PL IRT: P(correct|theta)=c+(1-c)*logistic(a*(theta-b)).
+  // Calibrations here are prototype estimates, not official ACT item calibrations.
+  return {a:q.aIRT||1.1,b:q.bIRT??((q.difficulty-3)*.9),c:q.cIRT||.22};
+}
+function probCorrect(theta,q){
+  const {a,b,c}=itemParams(q);
+  return c+(1-c)*logistic(a*(theta-b));
+}
+function irtTheta(section){
+  const history=stats.history?.filter(h=>h.section===section)||[];
+  if(history.length===0) return 0;
+  let theta=stats.theta?.[section]??0;
+  // MAP-style Newton updates with a weak N(0,1.5^2) prior.
+  for(let iter=0;iter<8;iter++){
+    let grad=-theta/(1.5*1.5), hess=-1/(1.5*1.5);
+    for(const h of history){
+      const q=QUESTIONS.find(x=>x.skill===h.skill&&x.q===h.q);
+      if(!q) continue;
+      const {a,b,c}=itemParams(q), p=probCorrect(theta,q);
+      const dp=(1-c)*a*logistic(a*(theta-b))*(1-logistic(a*(theta-b)));
+      const residual=h.correct-p;
+      grad += residual*dp/(Math.max(.03,p*(1-p)));
+      hess -= (dp*dp)/Math.max(.03,p*(1-p));
+    }
+    const step=grad/Math.min(-.05,hess);
+    theta=Math.max(-3.5,Math.min(3.5,theta-step));
+    if(Math.abs(step)<.005) break;
+  }
+  return theta;
+}
+function updateAllTheta(){
+  stats.theta??={};
+  ["English","Math","Reading","Science"].forEach(s=>stats.theta[s]=irtTheta(s));
+}
+function thetaToACT(theta){
+  // Approximate practice mapping used only for the prototype display.
+  return Math.max(1,Math.min(36,Math.round(18+5.2*theta)));
+}
+function fisherInfo(theta,q){
+  const {a}=itemParams(q), p=probCorrect(theta,q), c=itemParams(q).c;
+  const dp=(1-c)*a*logistic(a*(theta-itemParams(q).b))*(1-logistic(a*(theta-itemParams(q).b)));
+  return (dp*dp)/Math.max(.02,p*(1-p));
+}
+function scaledScore(section){
+
+  const s=stats.sections[section];
+  if(!s||!s.n) return null;
+  // Practice approximation: map percent correct to a 1–36 ACT-style scale.
+  // With enough answered questions, use a small-sample shrink toward 24 to avoid wild early scores.
+  const pct=s.c/s.n;
+  const n=Math.min(s.n,40);
+  const shrunk=(pct*n + (24/36)*(40-n))/40;
+  return Math.max(1,Math.min(36,Math.round(1+shrunk*35)));
+}
+function compositeScore(){
+  updateAllTheta();
+  const vals=["English","Math","Reading","Science"].map(s=>{
+    const n=stats.sections[s]?.n||0;
+    return n>=3?thetaToACT(stats.theta[s]||0):scaledScore(s);
+  }).filter(x=>x!==null);
+  return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;
+}
+function skillDifficulty(q){
+  const s=stats.skills[q.skill];
+  if(!s||s.n<2) return q.difficulty;
+  const acc=s.c/s.n;
+  // Translate mastery into target difficulty. 36-track users get pushed toward 4–5.
+  if(acc>=.90) return Math.min(5,q.difficulty+.8);
+  if(acc>=.78) return Math.min(5,q.difficulty+.4);
+  if(acc<.55) return Math.max(1,q.difficulty-.5);
+  return q.difficulty;
+}
+function chooseQuestion(){
+  const selected=stats.selected;
+  let pool=QUESTIONS.filter(q=>selected==="All"||q.section===selected);
+  if(!pool.length) pool=QUESTIONS;
+  updateAllTheta();
+  const scored=pool.map(q=>{
+    const theta=stats.theta[q.section]??0;
+    const info=fisherInfo(theta,q);
+    const m=skillMastery(q.skill);
+    const weakness=m===null?.65:1-m;
+    const recentPenalty=stats.recent.includes(q.skill)?0.35:1;
+    // Information maximization gives the cleanest estimate near current ability;
+    // weakness weighting makes the model useful for tutoring, not only testing.
+    return {q,score:(.55*info+.45*weakness)*recentPenalty+Math.random()*.03};
+  }).sort((a,b)=>b.score-a.score);
+  return scored[0].q;
+}
+let current=null, sessionStart=Date.now();
+
+function startSession(){
+  sessionStart=Date.now(); current=chooseQuestion(); showQuestion();
+}
+function showQuestion(){
+  if(!current) current=chooseQuestion();
+  document.getElementById("sourcePill").textContent="ACT-equivalent";
+  document.getElementById("question").innerHTML=`<span class="pill">${current.section} · ${current.skill} · Difficulty ${current.difficulty}/5</span><br>${current.q}`;
+  document.getElementById("answers").innerHTML=current.a.map((v,j)=>
+    `<button class="answer" onclick="answer(${j})">${String.fromCharCode(65+j)}. ${v}</button>`).join("");
+  document.getElementById("explain").style.display="none";
+}
+function answer(j){
+  if(!current)return;
+  const q=current, btns=[...document.querySelectorAll(".answer")];
+  stats.answered++;
+  stats.sections[q.section]??={n:0,c:0};
+  stats.sections[q.section].n++;
+  stats.skills[q.skill]??={n:0,c:0};
+  stats.skills[q.skill].n++;
+  const ok=j===q.c;
+  if(ok){
+    stats.correct++;stats.sections[q.section].c++;stats.skills[q.skill].c++;
+    btns[j].classList.add("correct");
+    stats.difficulty=Math.min(5,stats.difficulty+.18);
+    document.getElementById("explain").innerHTML="<b>✓ Correct</b><br>"+q.e;
+  }else{
+    btns[j].classList.add("wrong");btns[q.c].classList.add("correct");
+    stats.mistakes[q.skill]=(stats.mistakes[q.skill]||0)+1;
+    stats.difficulty=Math.max(1,stats.difficulty-.30);
+    document.getElementById("explain").innerHTML=`<b>✗ Not quite</b><br>Correct answer: <b>${String.fromCharCode(65+q.c)}. ${q.a[q.c]}</b><br>${q.e}<br><br><b>Next:</b> The adaptive engine will prioritize this skill until your performance improves.`;
+  }
+  stats.recent=[q.skill,...stats.recent.filter(x=>x!==q.skill)].slice(0,3);
+  stats.history.push({section:q.section,skill:q.skill,q:q.q,correct:ok?1:0});
+  if(stats.history.length>300) stats.history.shift();
+  updateAllTheta();
+  document.getElementById("explain").style.display="block";
+  btns.forEach(b=>b.disabled=true); save();
+}
+function selectSection(s){
+  stats.selected=s;
+  document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.s===s));
+  current=null; showQuestion(); render();
+}
+function render(){
+  document.getElementById("mins").textContent=stats.mins;
+  document.getElementById("goalText").textContent=stats.goal;
+  document.getElementById("qCount").textContent=stats.answered;
+  document.getElementById("accuracy").textContent=stats.answered?Math.round(stats.correct/stats.answered*100)+"%":"—";
+  document.getElementById("goal").value=(stats.goal/60).toFixed(1);
+  document.getElementById("goalBar").style.width=Math.min(100,stats.mins/stats.goal*100)+"%";
+
+  const secs=["English","Math","Reading","Science"];
+  const ids=["eng","math","read","sci"];
+  let vals=[];
+  secs.forEach((s,k)=>{
+    const m=mastery(s);
+    document.getElementById(ids[k]).textContent=m===null?"—":Math.round(m*100)+"%";
+    const sc=scaledScore(s);
+    document.getElementById(["scoreEng","scoreMath","scoreRead","scoreSci"][k]).textContent=sc===null?"—":sc;
+    if(sc!==null) vals.push(sc);
+  });
+  updateAllTheta();
+  ["English","Math","Reading","Science"].forEach((s,k)=>{
+    const el=["thetaEng","thetaMath","thetaRead","thetaSci"][k];
+    const t=stats.theta[s]??0;
+    document.getElementById(el).textContent=t.toFixed(2);
+  });
+  const comp=compositeScore();
+  document.getElementById("est").textContent=comp===null?"—":comp;
+  document.getElementById("scoreComposite").textContent=comp===null?"—":comp;
+  const level=comp===null?"Diagnostic":comp>=35?"36 Track":comp>=32?"34–35 Track":comp>=29?"30–33 Track":comp>=25?"26–29 Track":"Foundation";
+  document.getElementById("levelPill").textContent=level;
+  document.getElementById("adaptiveSummary").innerHTML=comp===null
+    ?"Keep answering questions. The model will estimate section scores as evidence accumulates."
+    :`Targeting <b>difficulty ${comp>=34?"4–5":comp>=30?"4–5":comp>=26?"3–4":"2–4"}/5</b>. The engine is weighting your weakest skills more heavily and raising difficulty when you demonstrate mastery.`;
+
+  const plan=weeklyPlan();
+  document.getElementById("plan").innerHTML=plan.map(x=>{
+    const m=mastery(x.s); return `<div class="planrow"><b>${x.s}</b><span>${x.min} min</span><span class="tiny">${m===null?"Starting point":Math.round(m*100)+"% accuracy"}</span></div>`;
+  }).join("");
+
+  const weak=Object.entries(stats.skills).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).slice(0,5);
+  document.getElementById("weak").innerHTML=weak.length?weak.map(([s,v])=>
+    `<div class="planrow"><b>${s}</b><span>${Math.round(v.c/v.n*100)}%</span><span class="tiny">${v.n} attempted</span></div>`).join("")
+    :"Answer questions to build your personalized weakness profile.";
+}
+render(); startSession();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body></html>
